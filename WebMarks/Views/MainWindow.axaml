@@ -1,0 +1,132 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:vi="using:WebMarks.Views"
+		xmlns:views="using:WebMarks.Services.Dialog.Views"
+		xmlns:vm="using:WebMarks.ViewModels"
+		xmlns:conv="using:WebMarks.Converters"
+		mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+		x:Class="WebMarks.Views.MainWindow"
+		x:DataType="vm:MainWindowViewModel"
+		x:Name="Root"
+		Icon="/Assets/avalonia-logo.ico"
+		Title="WebMarks">
+
+    <Window.Resources>
+        <conv:BoolToColor x:Key="test"/>
+    </Window.Resources>
+
+    <!-- GRILLE GLOBALE -->
+    <Grid>
+        <!-- 1. GRILLE DES CONTROLES DE BASE (Sujette au flou) -->
+        <Grid Name="MainContentGrid" 
+              RowDefinitions="Auto,*, Auto" 
+              Margin="5"
+              IsEnabled="{Binding !#PanelOverlay.IsVisible}">
+                
+				
+				<Grid.Styles>
+        <Style Selector="Grid#MainContentGrid">
+            <Setter Property="Effect">
+                <BlurEffect Radius="0" />
+            </Setter>
+        </Style>
+        <!-- Quand le Panel nommé PanelOverlay est visible -->
+        <Style Selector="Grid#MainContentGrid[IsEnabled=False]">
+            <Setter Property="Effect">
+                <BlurEffect Radius="5" />
+            </Setter>
+        </Style>
+    </Grid.Styles>
+
+            <!--Grid.Effect>
+                <BlurEffect Radius="{Binding #PanelOverlay.IsVisible, Converter={x:Static conv:BoolToDoubleConverter.Instance}, ConverterParameter=10}"  />
+            </Grid.Effect-->
+
+            <!-- MENU ET STATUS -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+			<Menu Grid.Column="0">
+				<MenuItem Header="_Fichier">
+					<MenuItem ItemsSource="{Binding InstalledBrowsersMenu}" Header="Ouvrir navigateur">
+						<MenuItem.ItemTemplate>
+							<!-- On définit le type de données pour le template -->
+							<TreeDataTemplate DataType="vm:MenuItemViewModel" ItemsSource="{Binding SubItems}">
+								<TextBlock Text="{Binding Header}" />
+							</TreeDataTemplate>
+						</MenuItem.ItemTemplate>
+						<MenuItem.Styles>
+							<!-- On cible les MenuItem et on précise le type de données attendu pour le binding -->
+							<Style Selector="MenuItem">
+								<!--Setter Property="Command" Value="{Binding $parent[Menu].((vm:MainWindowViewModel)DataContext).OpenCommand}" /-->
+								<Setter Property="Command" Value="{Binding #Root.DataContext.OpenCommand}" />
+								<Setter Property="CommandParameter" Value="{Binding}" />
+							</Style>
+						</MenuItem.Styles>
+					</MenuItem>
+					<MenuItem Name="MnuSqlite" Header="Ouvrir places.sqlite"/>
+					<MenuItem Name="MnuHtml" Header="Ouvrir fichier html" IsEnabled="false"/>
+					<Separator IsVisible="False"/>
+					<!-- TODO : MenuItem Header="Options" Command="" IsVisible="false"/-->
+					<Separator/>
+					<MenuItem Header="E_xit" Command="{Binding ExitAppCommand}"/>
+				</MenuItem>
+				<MenuItem Header="Vérification">
+					<MenuItem Header="Vérifier selection" Command="{Binding CheckCommand}"/>
+					<MenuItem Header="Mettre en pause" Command="{Binding PauseCommand}"/>
+					<MenuItem Header="Reprendre la vérification" Command="{Binding ResumeCommand}"/>
+					<MenuItem Header="Annuler vérification" Command="{Binding CancelCommand}"/>
+				</MenuItem>
+				<MenuItem Header="A propos" Command="{Binding AboutCommand}"/>
+			</Menu>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Ellipse Width="10" Height="10" Fill="{Binding Store.CheckConnected, Converter={StaticResource test}}" />
+                    <TextBlock Text="Bdd validation" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- VUE PRINCIPALE -->
+            <vi:MainView Grid.Row="1"/>
+
+            <!-- BARRE DE PROGRESSION -->
+            <vi:ProgressCancelable Grid.Row="2"
+                MaxValue="{Binding MaxValue}" Value="{Binding ProgressValue}" 
+                PauseCommand="{Binding PauseCommand}"
+                ResumeCommand="{Binding ResumeCommand}"
+                CancelCommand="{Binding CancelCommand}"/>
+        </Grid>
+
+        <!-- 2. PANEL D'OVERLAY (Prend toute la place, au-dessus de tout) -->
+        <!-- Background semi-transparent pour intercepter les clics et assombrir -->
+        <Panel Name="PanelOverlay" 
+               Background="#44000000">
+
+			<Panel.IsVisible>
+				<MultiBinding Converter="{x:Static BoolConverters.Or}">
+					<Binding Path="Content" Converter="{x:Static ObjectConverters.IsNotNull}" />
+					<Binding Path="#GlobalMbox.IsVisible" />
+				</MultiBinding>
+			</Panel.IsVisible>
+
+            <!-- Boîte de dialogue centrale -->
+            <Border Background="{DynamicResource SystemRegionBrush}"
+                    CornerRadius="8"
+                    BoxShadow="0 10 30 2 #66000000"
+                    HorizontalAlignment="Center" 
+                    VerticalAlignment="Center"
+                    Padding="20"
+                    MinWidth="300">
+                
+                <Grid RowDefinitions="*, Auto">
+                    <!-- Contenu dynamique (Dialogues, etc.) -->
+                    <ContentControl Content="{Binding Content}" />
+
+					<views:MboxView Name="GlobalMbox" IsVisible="False" DataContext="{x:Null}" 
+						VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Panel>
+
+    </Grid>
+</Window>

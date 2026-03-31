@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="WebMarks.Views.SearchText"
+             x:Name="Root">
+
+  <Grid ColumnDefinitions="Auto, *, Auto">
+
+    <TextBlock Grid.Column="0" Margin="5" VerticalAlignment="Center"
+      Text="{Binding #Root.TitleText}" 
+      IsVisible="{Binding #Root.ShowTitle}" />
+
+    <TextBox x:Name="InternalSearchBox" Grid.Column="1" Margin="5"
+      Watermark="{Binding #Root.Watermark}"/>
+      <!-- Le text est mis à jour par l'observation du chjangement du TextBox dans le code behind -->
+
+    <Button x:Name="ClearButton" Grid.Column="2" Margin="5" Content="X"/>
+
+  </Grid>
+
+</UserControl>

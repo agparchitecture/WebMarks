@@ -1,0 +1,51 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:WebMarks.Services.Dialog"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="WebMarks.Services.Dialog.Views.MboxView">
+
+    <UserControl.Transitions>
+        <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+        </Transitions>
+    </UserControl.Transitions>
+
+    <Grid x:DataType="vm:MboxViewModel" Background="#80000000" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+        <Border Padding="25" Width="400" Background="{DynamicResource SystemRegionBrush}" 
+            CornerRadius="12" BorderBrush="Red" BorderThickness="5" BoxShadow="0 8 24 0 #40000000">
+            <StackPanel Spacing="20">
+
+                <!-- Titre de la boîte de dialogue -->
+                <TextBlock Text="{Binding Title}" 
+                           FontSize="18" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource SystemAccentColor}"
+                           IsVisible="{Binding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                <Grid ColumnDefinitions="Auto,*"> 
+                    <!-- Icône Vectorielle -->
+                    <PathIcon Data="{Binding IconData}" 
+                            Foreground="{Binding IconColor}" 
+                            Width="40" Height="40" 
+                            VerticalAlignment="Top" Margin="0,0,15,0"/>
+                    <!-- Message -->
+                    <TextBlock Grid.Column="1" Text="{Binding Message}" 
+                            TextWrapping="Wrap" FontSize="15"
+                            VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Boutons --><!-- EVO : plutot une grille pour être centrée et sur toute la largeur -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                    <Button Content="{Binding Button1Text}" IsVisible="{Binding IsButton1Visible}" 
+                            Command="{Binding Bt1Command}" HotKey="Enter" Classes="accent" />
+                    <Button Content="{Binding Button2Text}" IsVisible="{Binding IsButton2Visible}" 
+                            Command="{Binding Bt2Command}" HotKey="Escape" />
+                    <Button Content="{Binding Button3Text}" IsVisible="{Binding IsButton3Visible}" 
+                            Command="{Binding Bt3Command}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

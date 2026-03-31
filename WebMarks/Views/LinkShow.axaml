@@ -1,0 +1,178 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:vi="using:WebMarks.Views"
+			 xmlns:vm="using:WebMarks.ViewModels"
+			 xmlns:conv="using:WebMarks.Converters"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:Class="WebMarks.Views.LinkShow"
+			 x:DataType="vm:LinkShowViewModel"
+			 x:Name="Root">
+
+	<UserControl.Resources>
+		<conv:IntToIsVisible x:Key="IntToIsVisible"/>
+		<conv:CheckColorConverter x:Key="Chekcolor"/>
+	</UserControl.Resources>
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Escape" Command="{Binding Unselect}"/>
+    </UserControl.KeyBindings>
+
+	<Grid RowDefinitions=" *, Auto, Auto">
+
+		<DataGrid x:Name="MyDataGrid" Grid.Row="0" ItemsSource="{Binding ShowedMarks}"
+				  AutoGenerateColumns="False" IsReadOnly="True"
+				  GridLinesVisibility="All" BorderThickness="1" BorderBrush="Gray"
+				  SelectionMode="Extended" CanUserResizeColumns="True"> <!-- SelectedItems="{Binding Store.SelectedMarks, Mode=TwoWay}"-->
+
+			<DataGrid.Styles>
+				<Style Selector="DataGridRow">
+					<Setter Property="ContextMenu">
+						<ContextMenu>
+							<MenuItem Header="Ouvrir" Command="{Binding #Root.DataContext.OpenCommand}" />
+							<MenuItem Header="Vérifier" Command="{Binding #Root.DataContext.CheckMarks}"/>
+							<MenuItem Header="Valider redirection" Command="" IsEnabled="false"/>
+							<Separator />
+							<MenuItem Header="Supprimer" Command="{Binding #Root.DataContext.DeleteMarks}" IsEnabled="false">
+								<MenuItem.Icon>
+									<Image Source="avares://WebMarks/Assets/Delete01.png" Width="16" Height="16"/>
+								</MenuItem.Icon>
+							</MenuItem>
+						</ContextMenu>
+					</Setter>
+				</Style>
+				<!-- Supprime la bordure de focus sur la cellule -->
+				<Style Selector="DataGridCell:focus /template/ Border#FocusVisual">
+					<Setter Property="IsVisible" Value="False" />
+				</Style>
+				<Style Selector="DataGridCell:focus /template/ Grid#FocusVisual">
+					<Setter Property="IsVisible" Value="False" />
+				</Style>
+				<Style Selector="DataGridCell">
+					<Setter Property="Focusable" Value="False" />
+				</Style>
+				<Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+					<Setter Property="Stroke" Value="{DynamicResource SystemAccentColor}" />
+					<Setter Property="StrokeThickness" Value="2" />
+				</Style>
+			</DataGrid.Styles>
+
+			<DataGrid.Columns>
+				<DataGridTemplateColumn CellStyleClasses="no-tip" Width="5" Header="" CanUserResize="False">
+					<DataGridTemplateColumn.CellTemplate>
+						<DataTemplate>
+							<Border Width="5" Background="{Binding Check, Converter={StaticResource Chekcolor}, TargetNullValue=Transparent, FallbackValue=Transparent}"/>
+						</DataTemplate>
+					</DataGridTemplateColumn.CellTemplate>
+				</DataGridTemplateColumn>
+
+				<DataGridTemplateColumn Header="Titre" Width="2*">
+					<DataGridTemplateColumn.CellTemplate>
+						<DataTemplate>
+							<!-- On utilise un TextBlock classique à l'intérieur pour pouvoir binder le Foreground -->
+							<TextBlock Name="Title" Text="{Binding Title}" 
+									Margin="10,0"
+									VerticalAlignment="Center"
+									Foreground="{Binding ., Converter={StaticResource UrlTextColor}}" />
+						</DataTemplate>
+					</DataGridTemplateColumn.CellTemplate>
+				</DataGridTemplateColumn>
+
+				<DataGridTemplateColumn CellStyleClasses="no-tip" Header="Url"  Width="2*" CanUserResize="True">
+					<DataGridTemplateColumn.CellTemplate>
+						<DataTemplate>
+							<StackPanel>
+								<TextBlock Text="{Binding Url}" Foreground="{Binding ., Converter={StaticResource UrlTextColor}}"/>
+								<TextBlock Text="{Binding Check?.UrlRedirection, TargetNullValue='', FallbackValue=''}" 
+										IsVisible="{Binding Check?.IsRedirected, TargetNullValue='true', FallbackValue='true'}"/>
+							</StackPanel>
+						</DataTemplate>
+					</DataGridTemplateColumn.CellTemplate>
+				</DataGridTemplateColumn>
+
+				<DataGridTemplateColumn CellStyleClasses="no-tip" Header="Code"  Width="Auto" CanUserResize="False">
+					<DataGridTemplateColumn.CellTemplate>
+						<DataTemplate>
+							<Grid Background="Transparent">
+								<ToolTip.Tip>
+									<TextBlock FontSize="12" Text="{Binding Check?.ErrorMessage, TargetNullValue=''}"/>
+								</ToolTip.Tip>
+								<TextBlock Text="{Binding Check?.ReturnCode, TargetNullValue='', FallbackValue=''}" 
+										HorizontalAlignment="Center" 
+										VerticalAlignment="Center"
+										Foreground="{Binding Check, Converter={StaticResource Chekcolor}}"/>
+							</Grid>
+						</DataTemplate>
+					</DataGridTemplateColumn.CellTemplate>
+				</DataGridTemplateColumn>
+			</DataGrid.Columns>
+		</DataGrid>
+
+		<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5">
+			<TextBlock Text="{Binding ShowedMarks.Count, StringFormat='{}{0} marquepage(s)'}"
+					   Margin="5,0,0,0"/>
+			<TextBlock Text="{Binding Selection.Count, 
+							StringFormat='Selectionné(s) : {0}'}"
+					   Margin="15,0,0,0"
+					   IsVisible="{Binding Selection.Count, 
+								Converter={StaticResource IntToIsVisible}}"/>
+		</StackPanel>
+
+		<vi:SearchText Grid.Row="2" x:Name="Filtrer" TitleText="Filtre" 
+					   Watermark="text à rechercher" SearchedText="{Binding FilterBy, Mode=TwoWay}"/>
+	</Grid>
+
+</UserControl>
+
+<!--
+ok mais la double utilisation du convertisseur ralentira et utilisera le CPU alors que ce n'est pas necessaire puisque déjà claclué une fois.
+
+Vous avez tout à fait raison de vous soucier de l'optimisation, surtout si votre DataGrid contient des centaines de lignes. Dans votre convertisseur, la méthode UrlMetadata.FromUrl(item.Url) est particulièrement coûteuse car elle analyse des chaînes de caractères à chaque appel.
+Pour éviter de recalculer la couleur deux fois par ligne, voici la solution la plus performante :
+La solution : Le Cache de Propriété (ViewModel)
+Au lieu de laisser la Vue (le convertisseur) calculer la couleur, laissez le ViewModel s'en charger une seule fois. Ajoutez une propriété StatusColor à votre classe UrlBase.
+
+public class UrlBase : ViewModelBase // Ou votre classe de base
+{
+    public string Title { get; set; }
+    public string Url { get; set; }
+    
+    // Cette propriété cache le résultat du calcul
+    private IBrush? _statusColor;
+    public IBrush StatusColor => _statusColor ??= CalculateColor();
+
+    private IBrush CalculateColor()
+    {
+        // Votre logique de convertisseur déplacée ici
+        if (IsSpecific) return Brushes.Orange;
+        
+        var meta = UrlMetadata.FromUrl(this.Url);
+        if (meta == null || meta.HostInfo.IsDarkNet) return Brushes.Red;
+        
+        // On retourne null pour laisser le thème par défaut (Noir/Blanc)
+        // Ou on utilise la ressource globale une seule fois
+        return null; 
+    }
+}
+
+Modification du XAML (Zéro calcul CPU)
+Maintenant, vos deux colonnes font un binding direct sur une propriété simple. Il n'y a plus de convertisseur, plus d'analyse d'URL répétée, et plus d'abonnement aux événements de thème dans chaque cellule.
+
+<!- Colonne Titre ->
+<TextBlock Text="{Binding Title}" 
+           Foreground="{Binding StatusColor, TargetNullValue={DynamicResource TextControlForeground}}" />
+<!- Colonne Url ->
+<TextBlock Text="{Binding Url}" 
+           Foreground="{Binding StatusColor, TargetNullValue={DynamicResource TextControlForeground}}" />
+
+Pourquoi c'est l'option la plus rapide ?
+
+   1. Calcul Unique : UrlMetadata.FromUrl n'est appelé qu'une seule fois par objet (grâce au ??=).
+   2. Héritage Natif : Le TargetNullValue={DynamicResource ...} permet de déléguer la gestion du thème (Noir/Blanc) au moteur d'Avalonia de manière native et ultra-optimisée.
+   3. Mémoire : Vous supprimez l'instance du convertisseur et ses abonnements ActualThemeVariantChanged qui auraient pu causer des fuites de mémoire.
+
+Note : Si l'URL peut changer pendant que l'objet est affiché, n'oubliez pas de mettre _statusColor = null; et de notifier le changement de StatusColor.
+Souhaitez-vous que je vous aide à adapter la logique de détection de thème à l'intérieur de cette nouvelle propriété StatusColor ?
+
+-->

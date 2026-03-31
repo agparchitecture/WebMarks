@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:WebMarks.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="WebMarks.Views.AboutView"
+             x:DataType="vm:AboutViewModel"
+			 FontSize="15">
+
+	<Design.DataContext>
+		<vm:AboutViewModel/>
+	</Design.DataContext>
+
+	<Grid ColumnDefinitions="Auto, *" RowDefinitions="*, Auto"
+          Height="430" Width="805"
+          VerticalAlignment="Center" HorizontalAlignment="Center">
+			
+		<Image Grid.Column="0" Grid.Row="0"
+			   Source="/Assets/Logo.jpg" Stretch="Uniform"
+			   VerticalAlignment="Center" HorizontalAlignment="Center"
+			   Width="125"/>
+
+			<TabControl Grid.Column="1" Grid.Row="0"
+				        VerticalAlignment="Top"  Margin="5">
+
+			<TabItem Header="A propos de" >
+
+				<StackPanel Orientation="Vertical"
+					HorizontalAlignment="Left"
+					Spacing="10"
+					Margin="5,15,5,5">
+
+					<StackPanel Orientation="Horizontal"
+						HorizontalAlignment="Left"
+						Spacing="25">				
+						<TextBlock Text="{Binding NomCourt}" 
+							VerticalAlignment="Center" FontSize="24"/>
+					</StackPanel>
+
+					<Separator/>
+
+					<Grid ColumnDefinitions="Auto, *"
+                          RowDefinitions="*, *, *, *, *, *, *, *, *, *"
+                          Margin="5" >
+                    
+						<TextBlock Grid.Column="0" Grid.Row="0"
+							Text="Nom court" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="0"
+							Text="{Binding NomCourt}" Margin="5"/>
+
+						<TextBlock Grid.Column="0" Grid.Row="1"
+							Text="Nom long" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="1"
+							Text="{Binding NomLong}" Margin="5"/>
+
+						<TextBlock Grid.Column="0" Grid.Row="2"
+							Text="Description" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="2"
+							Text="{Binding Desciption}" Margin="5"/>
+						
+						<Separator Grid.Row="3" Grid.ColumnSpan="2" Margin="5"/>
+
+						<TextBlock Grid.Column="0" Grid.Row="4"
+							Text="Version" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="4"
+							Text="{Binding Version}" Margin="5"/>
+						
+						<TextBlock Grid.Column="0" Grid.Row="5"
+							Text="Developper" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="5"
+							Text="{Binding Developper}" Margin="5"/>
+
+						<TextBlock Grid.Column="0" Grid.Row="6"
+							Text="Date de début" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="6"
+							Text="{Binding DateDebut}" Margin="5"/>
+
+						<TextBlock Grid.Column="0" Grid.Row="7"
+							Text="Copyright" Margin="5"/>
+						<TextBlock Grid.Column="1" Grid.Row="7"
+							Text="{Binding CopyRigth}" Margin="5"/>
+
+						<Separator Grid.Row="8" Grid.ColumnSpan="2" Margin="5"/>
+
+						<TextBlock Grid.Row="9" Grid.Column="0" Text="Dépôt" Margin="5"/>
+						<HyperlinkButton Grid.Row="9" Grid.Column="1"
+										 NavigateUri="{Binding Repository}"
+                 						 Content="{Binding Repository}" />
+					
+                    </Grid>
+				</StackPanel>
+			</TabItem>
+
+			<TabItem Header="Historique">
+				<Grid Margin="5,15,5,5">
+					<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+						<TextBlock Text="{Binding History}"
+								TextWrapping="Wrap"
+								FontSize="14" />
+					</ScrollViewer>
+				</Grid>
+			</TabItem>
+
+		</TabControl>
+			
+		<!-- Le bouton qui ferme le dialogue -->
+		<Button Grid.Row="1" Grid.Column="1" Content="Fermer" 
+			Command="{Binding CloseCommand}"
+			HorizontalAlignment="Right"
+			Classes="accent" />
+
+	</Grid>
+
+</UserControl>

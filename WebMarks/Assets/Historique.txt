@@ -1,0 +1,13 @@
+﻿🚀 Version 0.5.0.0 (24/03/2026) - Première version stable
+		Fondations de l'application et moteur d'analyse.
+
+		🖥️ Interface & Noyau
+			Core Engine : Déploiement de l'architecture de base et de l'interface utilisateur initiale.
+			Lecture Multi-Source : Extraction des marque-pages Firefox via deux méthodes :
+				Détection automatique des profils utilisateurs locaux.
+				Import direct depuis un fichier places.sqlite externe.
+			Mode Lecture Seule : Accès sécurisé aux données sans altération des fichiers sources de Firefox.
+
+		🔍 Système de Vérification
+			Analyse d'intégrité : Module de scan des URLs pour identifier les liens morts ou valides.
+			Diagnostic : Vérification systématique du statut des favoris importés.

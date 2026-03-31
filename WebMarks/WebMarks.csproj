@@ -1,0 +1,68 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Version>$(VersionPrefix)</Version>
+    <PackageReleaseNotes></PackageReleaseNotes>
+  </PropertyGroup>
+
+  <!-- Signature PropertyGroup Label="Avalonia">
+    <AvaloniaXamlVerboseExceptions>True</AvaloniaXamlVerboseExceptions>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>E:\00-Prog\WebMarks\MaCle.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup-->
+  
+<!--ItemGroup Condition="'$(DefineConstants.Contains(WINDOWS_BUILD))'">
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+</ItemGroup>
+<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+  <DefineConstants>$(DefineConstants);WINDOWS_BUILD</DefineConstants>
+</PropertyGroup>
+
+<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+  <DefineConstants>$(DefineConstants);LINUX_BUILD</DefineConstants>
+</PropertyGroup-->
+
+<ItemGroup>
+  <InternalsVisibleTo Include="WebMarkssTest" />
+</ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Behaviors\" />
+    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaXaml Remove="Utils\**" />
+    <AvaloniaXaml Remove="ViewModels\Components\**" />
+    <Compile Remove="Utils\**" />
+    <Compile Remove="ViewModels\Components\**" />
+    <EmbeddedResource Remove="Utils\**" />
+    <EmbeddedResource Remove="ViewModels\Components\**" />
+    <Folder Include="Services\Datas\" />
+    <None Remove="Utils\**" />
+    <None Remove="ViewModels\Components\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.13" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.5" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="11.4.12" />
+    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="11.3.9.5" />
+    <PackageReference Include="Xaml.Behaviors.Interactivity" Version="11.3.9.5" />
+    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.13">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>
